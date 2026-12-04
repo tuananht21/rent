@@ -4,6 +4,8 @@ export default function slugify(text) {
     .toString()                    // Chuyển đổi text thành chuỗi
     .normalize('NFD')              // Chuẩn hóa chuỗi Unicode
     .replace(/[\u0300-\u036f]/g, '')// Loại bỏ dấu tiếng Việt
+    .replace(/đ/g, 'd')             // Chuyển đ thành d
+    .replace(/Đ/g, 'D')             // Chuyển Đ thành D
     .toLowerCase()                 // Chuyển thành chữ thường
     .trim()                         // Loại bỏ khoảng trắng ở đầu và cuối
     .replace(/\s+/g, '-')           // Thay thế các khoảng trắng bằng dấu gạch ngang

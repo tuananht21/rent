@@ -1,6 +1,8 @@
 import express from "express";
 import {
   getRoomController,
+  getRoomMapController,
+  getRoomByIdController,
   createRoomController,
   updateRoomController,
   deleteRoomController,
@@ -15,7 +17,10 @@ roomRouter.route("/")
   .get(getRoomController)
   .post(authMiddleware, createRoomValidation, createRoomController);
 
+roomRouter.get("/map", getRoomMapController);
+
 roomRouter.route("/:id")
+  .get(getRoomByIdController)
   .put(authMiddleware, updateRoomValidation, updateRoomController)
   .delete(authMiddleware, deleteRoomController);
 

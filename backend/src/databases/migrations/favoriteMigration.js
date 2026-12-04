@@ -9,7 +9,7 @@ const favoriteMigration = {
 
   roomId: {
     type: mongoose.Schema.Types.ObjectId,
-    ref: "room",
+    ref: "rooms",
     required: [true, "Room is required"],
   },
 };

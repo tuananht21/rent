@@ -1,5 +1,7 @@
 import {
   getRoomService,
+  getRoomMapService,
+  getRoomByIdService,
   createRoomService,
   updateRoomService,
   deleteRoomService,
@@ -9,13 +11,43 @@ import ApiError from "../utils/ApiError.js";
 
 const getRoomController = async (req, res, next) => {
   try {
-    const rooms = await getRoomService(req.query);
+    const result = await getRoomService(req.query);
 
     return res.status(200).json({
       statusCode: 200,
       success: true,
-      data: rooms,
+      data: result,
       message: "Lấy danh sách phòng trọ thành công",
+    });
+  } catch (error) {
+    next(error);
+  }
+};
+
+const getRoomMapController = async (req, res, next) => {
+  try {
+    const pins = await getRoomMapService(req.query);
+
+    return res.status(200).json({
+      statusCode: 200,
+      success: true,
+      data: pins,
+      message: "Lấy dữ liệu bản đồ phòng trọ thành công",
+    });
+  } catch (error) {
+    next(error);
+  }
+};
+
+const getRoomByIdController = async (req, res, next) => {
+  try {
+    const room = await getRoomByIdService(req.params.id);
+
+    return res.status(200).json({
+      statusCode: 200,
+      success: true,
+      data: room,
+      message: "Lấy thông tin phòng trọ thành công",
     });
   } catch (error) {
     next(error);
@@ -73,6 +105,8 @@ const deleteRoomController = async (req, res, next) => {
 
 export {
   getRoomController,
+  getRoomMapController,
+  getRoomByIdController,
   createRoomController,
   updateRoomController,
   deleteRoomController,

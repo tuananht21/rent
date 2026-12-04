@@ -9,7 +9,7 @@ const reportMigration = {
 
   roomId: {
     type: mongoose.Schema.Types.ObjectId,
-    ref: "Room",
+    ref: "rooms",
     default: null,
   },
 

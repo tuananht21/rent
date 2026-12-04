@@ -1,32 +1,52 @@
 import { useState } from "react";
-import RoomFilterToolbar from "../../components/rooms/RoomFilterToolbar";
-import RoomGridFrame from "../../components/rooms/RoomGridFrame";
-import RoomMapPanel from "../../components/rooms/RoomMapPanel";
-
-const INITIAL_FILTERS = {
-  district: "",
-  priceRange: "",
-  areaRange: "",
-  sort: "newest",
-  search: "",
-};
+import RoomFilterToolbar from "../../components/rooms/filters/RoomFilterToolbar";
+import RoomGridFrame from "../../components/rooms/grid/RoomGridFrame";
+import RoomMapPanel from "../../components/rooms/map/RoomMapPanel";
+import useRooms from "../../hooks/useRooms";
 
 const Rooms = () => {
-  const [filters, setFilters] = useState(INITIAL_FILTERS);
+  const {
+    filters,
+    rooms,
+    pagination,
+    mapPins,
+    isLoading,
+    error,
+    handleFilterChange,
+    handlePageChange,
+    handleRetry,
+    handleReset,
+  } = useRooms();
+
+  const [selectedRoomId, setSelectedRoomId] = useState(null);
   const [showMobileMap, setShowMobileMap] = useState(false);
 
-  const handleFilterChange = (key, value) => {
-    setFilters((prev) => ({ ...prev, [key]: value }));
+  const handleFocusOnMap = (roomId) => {
+    setSelectedRoomId(roomId);
+
+    if (window.innerWidth < 1024) {
+      setShowMobileMap(true);
+    }
   };
 
-  const handleReset = () => {
-    setFilters(INITIAL_FILTERS);
+  const handleChangeFilter = (key, value) => {
+    handleFilterChange(key, value);
+    setSelectedRoomId(null);
+  };
+
+  const handleChangePage = (nextPage) => {
+    handlePageChange(nextPage);
+    setSelectedRoomId(null);
+  };
+
+  const handleResetFilters = () => {
+    handleReset();
+    setSelectedRoomId(null);
   };
 
   return (
     <section className="w-full border-b border-rent-border bg-rent-surface">
       <div className="grid grid-cols-1 lg:grid-cols-[minmax(0,1.45fr)_minmax(360px,1fr)]">
-        {/* Cột trái: Bộ lọc + Tìm kiếm + Lưới 2x2 hiển thị phòng */}
         <div
           className={`flex min-w-0 flex-col border-rent-border lg:border-r ${
             showMobileMap ? "hidden lg:flex" : "flex"
@@ -34,15 +54,25 @@ const Rooms = () => {
         >
           <RoomFilterToolbar
             filters={filters}
-            onFilterChange={handleFilterChange}
-            onReset={handleReset}
+            onFilterChange={handleChangeFilter}
+            onReset={handleResetFilters}
             showMobileMap={showMobileMap}
             onToggleMobileMap={() => setShowMobileMap((prev) => !prev)}
           />
-          <RoomGridFrame />
+
+          <RoomGridFrame
+            rooms={rooms}
+            pagination={pagination}
+            isLoading={isLoading}
+            error={error}
+            selectedRoomId={selectedRoomId}
+            onSelectRoom={handleFocusOnMap}
+            onPageChange={handleChangePage}
+            onRetry={handleRetry}
+            onReset={handleResetFilters}
+          />
         </div>
 
-        {/* Cột phải: Bản đồ */}
         <aside
           className={`${
             showMobileMap ? "flex flex-col" : "hidden lg:block"
@@ -53,6 +83,7 @@ const Rooms = () => {
               <span className="text-sm font-semibold text-rent-text">
                 Bản đồ phòng trọ
               </span>
+
               <button
                 type="button"
                 onClick={() => setShowMobileMap(false)}
@@ -62,8 +93,13 @@ const Rooms = () => {
               </button>
             </div>
           )}
+
           <div className="h-full min-h-[420px] w-full flex-1">
-            <RoomMapPanel />
+            <RoomMapPanel
+              pins={mapPins}
+              selectedRoomId={selectedRoomId}
+              onSelectPin={setSelectedRoomId}
+            />
           </div>
         </aside>
       </div>
@@ -71,4 +107,4 @@ const Rooms = () => {
   );
 };
 
-export default Rooms
+export default Rooms;

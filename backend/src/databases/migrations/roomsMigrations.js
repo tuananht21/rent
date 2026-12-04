@@ -1,4 +1,5 @@
 import mongoose from "mongoose";
+import { LIEN_CHIEU_WARDS } from "../../utils/roomQuery.js";
 
 const roomsMigration = {
 
@@ -17,13 +18,13 @@ const roomsMigration = {
 
   categoryId: {
     type: mongoose.Schema.Types.ObjectId,
-    ref: "Category",
+    ref: "categories",
     required: [true, "Category is required"],
   },
 
   ownerId: {
     type: mongoose.Schema.Types.ObjectId,
-    ref: "User",
+    ref: "users",
     required: [true, "Room owner is required"],
   },
 
@@ -42,6 +43,27 @@ const roomsMigration = {
   address: {
     type: String,
     required: [true, "Room address is required"],
+  },
+
+  district: {
+    type: String,
+    enum: {
+      values: LIEN_CHIEU_WARDS,
+      message: "Khu vực chỉ hỗ trợ 3 phường: Hòa Khánh Bắc, Hòa Khánh Nam, Hòa Minh",
+    },
+    required: [true, "Room district is required"],
+    trim: true,
+    index: true,
+  },
+
+  location: {
+    type: {
+      type: String,
+      enum: ["Point"],
+    },
+    coordinates: {
+      type: [Number], // [kinh độ, vĩ độ]
+    },
   },
 
   images: {

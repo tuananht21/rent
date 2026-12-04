@@ -3,14 +3,14 @@ import mongoose from "mongoose";
 const chatMigration = {
   roomId: {
     type: mongoose.Schema.Types.ObjectId,
-    ref: "Room",
+    ref: "rooms",
     default: null,
   },
 
   members: [
     {
       type: mongoose.Schema.Types.ObjectId,
-      ref: "User",
+      ref: "users",
       required: true,
     },
   ],

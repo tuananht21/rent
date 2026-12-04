@@ -3,19 +3,19 @@ import mongoose from "mongoose";
 const bookingMigration = {
   roomId: {
     type: mongoose.Schema.Types.ObjectId,
-    ref: "Room",
+    ref: "rooms",
     required: [true, "Room is required"],
   }, // Phòng được đặt lịch xem
 
   renterId: {
     type: mongoose.Schema.Types.ObjectId,
-    ref: "User",
+    ref: "users",
     required: [true, "Renter is required"],
   },
 
   ownerId: {
     type: mongoose.Schema.Types.ObjectId,
-    ref: "User",
+    ref: "users",
     required: [true, "Owner is required"],
   },
 

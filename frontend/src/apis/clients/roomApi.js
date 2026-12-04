@@ -1,33 +1,38 @@
 import instance from "../../utils/customizeAxios";
 
-const getRoomsApi = (categoryId = "", address = "", search = "") => {
-  const URL_API = "rooms";
-  const params = {
-    categoryId,
-    address,
-    search,
-  };
+const cleanParams = (params = {}) =>
+  Object.fromEntries(
+    Object.entries(params).filter(([, value]) => value !== "" && value !== undefined && value !== null)
+  );
 
-  return instance.get(URL_API, { params });
+const getRoomsApi = (params = {}) => {
+  return instance.get("rooms", { params: cleanParams(params) });
+};
+
+const getRoomMapPinsApi = (params = {}) => {
+  return instance.get("rooms/map", { params: cleanParams(params) });
+};
+
+const getRoomDetailApi = (id = "") => {
+  return instance.get(`rooms/${id}`);
 };
 
 const createRoomApi = (data) => {
-  const URL_API = "rooms";
-  return instance.post(URL_API, data);
+  return instance.post("rooms", data);
 };
 
 const updateRoomApi = (id = "", data = {}) => {
-  const URL_API = `rooms/${id}`;
-  return instance.put(URL_API, data);
+  return instance.put(`rooms/${id}`, data);
 };
 
 const deleteRoomApi = (id = "") => {
-  const URL_API = `rooms/${id}`;
-  return instance.delete(URL_API);
+  return instance.delete(`rooms/${id}`);
 };
 
 export {
   getRoomsApi,
+  getRoomMapPinsApi,
+  getRoomDetailApi,
   createRoomApi,
   updateRoomApi,
   deleteRoomApi,

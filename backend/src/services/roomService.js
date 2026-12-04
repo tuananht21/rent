@@ -1,38 +1,103 @@
-
-import redis from "../configs/redis.js";
+import mongoose from "mongoose";
 import categoryModel from "../models/categoryModel.js";
 import roomModel from "../models/roomModel.js";
+import "../models/userModel.js";
 import ApiError from "../utils/ApiError.js";
+import slugify from "../utils/slugify.js";
+import {
+  buildRoomQuery,
+  getRoomCache,
+  setRoomCache,
+  clearRoomCache,
+} from "../utils/roomQuery.js";
 
 const getRoomService = async (query = {}) => {
-
   try {
-    const { categoryId, address, search } = query;
+    const { filter, sortOption, page, limit, skip, cacheParams } = buildRoomQuery(query);
+    const cacheKey = `rooms:list:${JSON.stringify(cacheParams)}`;
 
-    const filter = { status: "available" };
-
-    if (categoryId) filter.categoryId = categoryId;
-    if (address) filter.address = new RegExp(address, "i");
-    if (search) filter.title = new RegExp(search, "i");
-
-    const cacheKey = `rooms:${JSON.stringify(query)}`;
-    const cachedRooms = await redis.get(cacheKey);
-
+    const cachedRooms = await getRoomCache(cacheKey);
     if (cachedRooms) {
-      return JSON.parse(cachedRooms);
+      return cachedRooms;
     }
 
-    const rooms = await roomModel.find(filter)
-      .populate("categoryId", "name")
-      .populate("ownerId", "userName")
-      .sort({ createdAt: -1 })
-      .lean();
+    const [rooms, total] = await Promise.all([
+      roomModel
+        .find(filter)
+        .populate("categoryId", "name")
+        .populate("ownerId", "userName")
+        .sort(sortOption)
+        .skip(skip)
+        .limit(limit).lean(),
+      roomModel.countDocuments(filter),
+    ]);
 
-    await redis.set(cacheKey, JSON.stringify(rooms), "EX", 3600);
+    const result = {
+      rooms,
+      pagination: {
+        total,
+        page,
+        limit,
+        totalPages: Math.ceil(total / limit),
+      },
+    };
 
-    return rooms;
+    await setRoomCache(cacheKey, result);
+
+    return result;
   } catch (error) {
     throw new ApiError(500, error.message || "Không thể lấy danh sách phòng trọ");
+  }
+};
+
+const getRoomMapService = async (query = {}) => {
+  try {
+    const { filter, sortOption, cacheParams } = buildRoomQuery(query);
+    const mapFilter = {
+      ...filter,
+      "location.coordinates.1": { $exists: true },
+    };
+    const cacheKey = `rooms:map:${JSON.stringify({ ...cacheParams, page: undefined, limit: undefined })}`;
+
+    const cachedPins = await getRoomCache(cacheKey);
+    if (cachedPins) {
+      return cachedPins;
+    }
+
+    const pins = await roomModel
+      .find(mapFilter)
+      .select("_id title price area address district location images")
+      .sort(sortOption)
+      .lean();
+
+    await setRoomCache(cacheKey, pins);
+
+    return pins;
+  } catch (error) {
+    throw new ApiError(500, error.message || "Không thể lấy dữ liệu bản đồ phòng trọ");
+  }
+};
+
+const getRoomByIdService = async (id) => {
+  try {
+    if (!mongoose.Types.ObjectId.isValid(id)) {
+      throw new ApiError(400, "ID phòng trọ không hợp lệ");
+    }
+
+    const room = await roomModel
+      .findOne({ _id: id, status: { $ne: "hidden" } })
+      .populate("categoryId", "name")
+      .populate("ownerId", "userName phone avatar")
+      .lean();
+
+    if (!room) {
+      throw new ApiError(404, "Phòng trọ không tồn tại");
+    }
+
+    return room;
+  } catch (error) {
+    if (error instanceof ApiError) throw error;
+    throw new ApiError(500, error.message || "Không thể lấy thông tin phòng trọ");
   }
 };
 
@@ -46,11 +111,11 @@ const createRoomService = async (data, ownerId) => {
 
     const room = await roomModel.create({
       ...data,
+      district: slugify(data.district),
       ownerId,
     });
 
-    const keys = await redis.keys("rooms:*");
-    if (keys.length > 0) await redis.del(...keys);
+    await clearRoomCache();
 
     return room;
   } catch (error) {
@@ -80,20 +145,19 @@ const updateRoomService = async (id, data, ownerId) => {
 
     const updateData = { ...data };
     delete updateData.ownerId;
+    if (updateData.district) {
+      updateData.district = slugify(updateData.district);
+    }
 
-    const updatedRoom = await roomModel.findByIdAndUpdate(
-      id,
-      updateData,
-      {
+    const updatedRoom = await roomModel
+      .findByIdAndUpdate(id, updateData, {
         new: true,
         runValidators: true,
-      }
-    )
+      })
       .populate("categoryId", "name")
       .populate("ownerId", "userName");
 
-    const keys = await redis.keys("rooms:*");
-    if (keys.length > 0) await redis.del(...keys);
+    await clearRoomCache();
 
     return updatedRoom;
   } catch (error) {
@@ -114,9 +178,7 @@ const deleteRoomService = async (id, ownerId) => {
     }
 
     await roomModel.findByIdAndDelete(id);
-
-    const keys = await redis.keys("rooms:*");
-    if (keys.length > 0) await redis.del(...keys);
+    await clearRoomCache();
 
     return room;
   } catch (error) {
@@ -127,6 +189,8 @@ const deleteRoomService = async (id, ownerId) => {
 
 export {
   getRoomService,
+  getRoomMapService,
+  getRoomByIdService,
   createRoomService,
   updateRoomService,
   deleteRoomService,

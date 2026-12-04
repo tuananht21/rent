@@ -6,6 +6,9 @@ const roomSchema = new mongoose.Schema(roomsMigration, {
   versionKey: false,
 });
 
+roomSchema.index({ location: "2dsphere" });
+
 const roomModel = mongoose.model("rooms", roomSchema);
 
 export default roomModel;
+//

@@ -3,13 +3,13 @@ import mongoose from "mongoose";
 const reviewMigration = {
   userId: {
     type: mongoose.Schema.Types.ObjectId,
-    ref: "User",
+    ref: "users",
     required: [true, "User is required"],
   },
 
   roomId: {
     type: mongoose.Schema.Types.ObjectId,
-    ref: "Room",
+    ref: "rooms",
     required: [true, "Room is required"],
   },
 

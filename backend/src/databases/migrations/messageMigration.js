@@ -3,7 +3,7 @@ import mongoose from "mongoose";
 const messageMigration = {
   chatId: {
     type: mongoose.Schema.Types.ObjectId,
-    ref: "Chat",
+    ref: "chats",
     required: [true, "Chat is required"],
   },
 
