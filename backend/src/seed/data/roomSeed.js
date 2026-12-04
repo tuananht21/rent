@@ -1,5 +1,5 @@
-import redis from "../configs/redis.js";
-import slugify from "./slugify.js";
+import redis from "../../configs/redis.js";
+import slugify from "../../utils/slugify.js";
 
 const LIEN_CHIEU_WARDS = ["hoa-khanh-bac", "hoa-khanh-nam", "hoa-minh"];
 
@@ -74,7 +74,10 @@ const buildRoomQuery = (query = {}) => {
   }
 
   const parsedPage = Math.max(1, Number.parseInt(page, 10) || 1);
-  const parsedLimit = Math.min(50, Math.max(1, Number.parseInt(limit, 10) || 4));
+  const parsedLimit = Math.min(
+    50,
+    Math.max(1, Number.parseInt(limit, 10) || 4),
+  );
   const sortKey = SORT_OPTIONS[sort] ? sort : "newest";
 
   const cacheParams = {

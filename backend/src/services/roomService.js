@@ -9,11 +9,12 @@ import {
   getRoomCache,
   setRoomCache,
   clearRoomCache,
-} from "../utils/roomQuery.js";
+} from "../seed/data/roomSeed.js";
 
 const getRoomService = async (query = {}) => {
   try {
-    const { filter, sortOption, page, limit, skip, cacheParams } = buildRoomQuery(query);
+    const { filter, sortOption, page, limit, skip, cacheParams } =
+      buildRoomQuery(query);
     const cacheKey = `rooms:list:${JSON.stringify(cacheParams)}`;
 
     const cachedRooms = await getRoomCache(cacheKey);
@@ -28,7 +29,8 @@ const getRoomService = async (query = {}) => {
         .populate("ownerId", "userName")
         .sort(sortOption)
         .skip(skip)
-        .limit(limit).lean(),
+        .limit(limit)
+        .lean(),
       roomModel.countDocuments(filter),
     ]);
 
@@ -46,7 +48,10 @@ const getRoomService = async (query = {}) => {
 
     return result;
   } catch (error) {
-    throw new ApiError(500, error.message || "Không thể lấy danh sách phòng trọ");
+    throw new ApiError(
+      500,
+      error.message || "Không thể lấy danh sách phòng trọ",
+    );
   }
 };
 
@@ -74,7 +79,10 @@ const getRoomMapService = async (query = {}) => {
 
     return pins;
   } catch (error) {
-    throw new ApiError(500, error.message || "Không thể lấy dữ liệu bản đồ phòng trọ");
+    throw new ApiError(
+      500,
+      error.message || "Không thể lấy dữ liệu bản đồ phòng trọ",
+    );
   }
 };
 
@@ -97,7 +105,10 @@ const getRoomByIdService = async (id) => {
     return room;
   } catch (error) {
     if (error instanceof ApiError) throw error;
-    throw new ApiError(500, error.message || "Không thể lấy thông tin phòng trọ");
+    throw new ApiError(
+      500,
+      error.message || "Không thể lấy thông tin phòng trọ",
+    );
   }
 };
 
@@ -132,7 +143,10 @@ const updateRoomService = async (id, data, ownerId) => {
     });
 
     if (!room) {
-      throw new ApiError(404, "Phòng trọ không tồn tại hoặc bạn không có quyền cập nhật");
+      throw new ApiError(
+        404,
+        "Phòng trọ không tồn tại hoặc bạn không có quyền cập nhật",
+      );
     }
 
     if (data.categoryId) {
@@ -174,7 +188,10 @@ const deleteRoomService = async (id, ownerId) => {
     });
 
     if (!room) {
-      throw new ApiError(404, "Phòng trọ không tồn tại hoặc bạn không có quyền xóa");
+      throw new ApiError(
+        404,
+        "Phòng trọ không tồn tại hoặc bạn không có quyền xóa",
+      );
     }
 
     await roomModel.findByIdAndDelete(id);

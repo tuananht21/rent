@@ -1,8 +1,7 @@
 import mongoose from "mongoose";
-import { LIEN_CHIEU_WARDS } from "../../utils/roomQuery.js";
+import { LIEN_CHIEU_WARDS } from "../../seed/data/roomSeed.js";
 
 const roomsMigration = {
-
   title: {
     type: String,
     required: [true, "Room title is required"],
@@ -49,7 +48,8 @@ const roomsMigration = {
     type: String,
     enum: {
       values: LIEN_CHIEU_WARDS,
-      message: "Khu vực chỉ hỗ trợ 3 phường: Hòa Khánh Bắc, Hòa Khánh Nam, Hòa Minh",
+      message:
+        "Khu vực chỉ hỗ trợ 3 phường: Hòa Khánh Bắc, Hòa Khánh Nam, Hòa Minh",
     },
     required: [true, "Room district is required"],
     trim: true,
